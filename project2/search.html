@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fresh Market - Search</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Fresh Market</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="catalog.html">Catalog</a>
+      <a href="search.html">Search</a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Search Products</h2>
+    <br>
+    <div class="search-bar">
+      <input type="text" id="search-input" placeholder="Type a grocery item (e.g. Apple, Milk)..." oninput="performSearch()">
+    </div>
+
+    <div class="grid" id="search-results"></div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    async function performSearch() {
+      const query = document.getElementById('search-input').value.trim();
+      const resultsContainer = document.getElementById('search-results');
+      
+      if (query === "") {
+        resultsContainer.innerHTML = "";
+        return;
+      }
+
+      try {
+        const response = await fetch(`get_products.php?search=${encodeURIComponent(query)}`);
+        const products = await response.json();
+
+        resultsContainer.innerHTML = "";
+        if (products.length === 0) {
+          resultsContainer.innerHTML = "<p>No products found.</p>";
+          return;
+        }
+
+        products.forEach(product => {
+          resultsContainer.innerHTML += `
+            <div class="card">
+              <img src="${product.image}" alt="${product.name}">
+              <h3>${product.name}</h3>
+              <p>$${parseFloat(product.price).toFixed(2)}</p>
+              <button onclick='addToCart(${JSON.stringify(product)})'>Add to Cart</button>
+            </div>
+          `;
+        });
+      } catch (err) {
+        resultsContainer.innerHTML = "<p>Search error encountered.</p>";
+      }
+    }
+  </script>
+</body>
+</html>

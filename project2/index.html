@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fresh Market - Home</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Fresh Market</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="catalog.html">Catalog</a>
+      <a href="search.html">Search</a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <div class="hero">
+      <h2>Fresh Groceries Delivered to Your Door</h2>
+      <p>Quality fruits, vegetables, and dairy at best prices.</p>
+    </div>
+
+    <h2>Featured Products</h2>
+    <br>
+    <div class="grid" id="featured-products"></div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    async function loadFeaturedProducts() {
+      const container = document.getElementById('featured-products');
+      try {
+        const response = await fetch('get_products.php');
+        const products = await response.json();
+        
+        container.innerHTML = "";
+        products.slice(0, 4).forEach(product => {
+          container.innerHTML += `
+            <div class="card">
+              <img src="${product.image}" alt="${product.name}">
+              <h3>${product.name}</h3>
+              <p>$${parseFloat(product.price).toFixed(2)}</p>
+              <button onclick='addToCart(${JSON.stringify(product)})'>Add to Cart</button>
+            </div>
+          `;
+        });
+      } catch (err) {
+        container.innerHTML = "<p>Error loading featured products.</p>";
+      }
+    }
+
+    loadFeaturedProducts();
+  </script>
+</body>
+</html>

@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Fresh Market - Cart & Checkout</title>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <header>
+    <h1>Fresh Market</h1>
+    <nav>
+      <a href="index.html">Home</a>
+      <a href="catalog.html">Catalog</a>
+      <a href="search.html">Search</a>
+      <a href="cart.html">Cart (<span id="cart-count">0</span>)</a>
+      <a href="login.html">Login</a>
+    </nav>
+  </header>
+
+  <div class="container">
+    <h2>Your Cart</h2>
+    <br>
+    <table>
+      <thead>
+        <tr>
+          <th>Item</th>
+          <th>Price</th>
+          <th>Quantity</th>
+          <th>Total</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+      <tbody id="cart-table-body"></tbody>
+    </table>
+
+    <h3>Grand Total: $<span id="grand-total">0.00</span></h3>
+    <br>
+
+    <div class="checkout-section">
+      <h2>Checkout Details</h2>
+      <form onsubmit="validateCheckout(event)">
+        <div class="form-group">
+          <label>Full Name:</label>
+          <input type="text" id="cust-name" required>
+        </div>
+        <div class="form-group">
+          <label>Address:</label>
+          <input type="text" id="cust-address" required>
+        </div>
+        <button type="submit">Place Order</button>
+      </form>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+  <script>
+    function renderCart() {
+      let cart = getCart();
+      let tbody = document.getElementById('cart-table-body');
+      let totalElem = document.getElementById('grand-total');
+      tbody.innerHTML = "";
+      
+      let grandTotal = 0;
+
+      if (cart.length === 0) {
+        tbody.innerHTML = `<tr><td colspan="5" style="text-align:center;">Your cart is empty.</td></tr>`;
+        totalElem.innerText = "0.00";
+        return;
+      }
+
+      cart.forEach((item, index) => {
+        let itemTotal = item.price * item.quantity;
+        grandTotal += itemTotal;
+
+        tbody.innerHTML += `
+          <tr>
+            <td>${item.name}</td>
+            <td>$${item.price.toFixed(2)}</td>
+            <td>${item.quantity}</td>
+            <td>$${itemTotal.toFixed(2)}</td>
+            <td><button onclick="removeItem(${index})">Remove</button></td>
+          </tr>
+        `;
+      });
+
+      totalElem.innerText = grandTotal.toFixed(2);
+    }
+
+    function removeItem(index) {
+      let cart = getCart();
+      cart.splice(index, 1);
+      saveCart(cart);
+      renderCart();
+    }
+
+    async function validateCheckout(e) {
+      e.preventDefault();
+      let cart = getCart();
+      
+      if (cart.length === 0) {
+        alert("Cannot place order: Your cart is empty!");
+        return;
+      }
+
+      let name = document.getElementById('cust-name').value.trim();
+      let address = document.getElementById('cust-address').value.trim();
+
+      if (name === "" || address === "") {
+        alert("Please fill out all checkout fields!");
+        return;
+      }
+
+      const response = await fetch('place_order.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ name, address, cart })
+      });
+
+      const result = await response.json();
+      alert(result.message);
+
+      if (result.status === 'success') {
+        localStorage.removeItem('cart');
+        updateCartCount();
+        renderCart();
+      }
+    }
+
+    renderCart();
+  </script>
+</body>
+</html>
